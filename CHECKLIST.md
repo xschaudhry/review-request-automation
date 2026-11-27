@@ -12,8 +12,8 @@ Source repo: https://github.com/pocketbase/pocketbase · Offer it proves: Google
 - [x] Repo created, first commit
 
 ## 2. Build
-- [ ] Branding, demo data and copy replaced
-- [ ] Feature 1 working end to end
+- [x] Branding, demo data and copy replaced (Peak Comfort HVAC seed, Dribbble-informed original UI)
+- [x] Feature 1 working end to end: job done → request → text logged (AC-01, AC-02, AC-06 + invalid number pass, 27 Nov 2026)
 - [ ] Feature 2 working
 - [ ] Feature 3 working
 - [ ] Commits are small and clearly named

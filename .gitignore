@@ -4,6 +4,7 @@ bin/pocketbase
 
 # Runtime data: database, uploads, logs
 pb_data/
+pb_test_data/
 
 # Secrets
 .env

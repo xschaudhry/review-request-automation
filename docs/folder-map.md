@@ -14,7 +14,8 @@ PocketBase is used as a prebuilt single binary (v0.40.6, from the official GitHu
 ├── pb_migrations/              OUR schema: collections + API rules as JS migrations (committed)
 ├── pb_public/                  OUR static pages, served at /
 │                                 - rating, thank-you, private feedback (S1 to S4)
-│                                 - owner dashboard (S5 to S7)
+│                                 - jobs.html / jobs.js / app.css: Jobs board (S6, built in M2)
+│                                 - owner dashboard (S5, S7: M4)
 ├── pb_data/                    PocketBase runtime data: SQLite DB, uploads, logs (NOT committed)
 ├── scripts/
 │   ├── get-pocketbase.ps1      downloads + checksum-verifies the binary into bin/
@@ -39,3 +40,11 @@ PocketBase is used as a prebuilt single binary (v0.40.6, from the official GitHu
 ## Checked on 27 Nov 2026
 - `pocketbase.exe --version` → 0.40.6
 - `serve` started, `GET /api/health` → `{"message":"API is healthy.","code":200}`
+
+## Design references (Dribbble)
+The Jobs board, dashboard and phone screens are our own designs. Layout patterns (dark sidebar, KPI cards, kanban columns with counts, activity timeline) were studied from these Dribbble shots on 27 Nov 2026; nothing was copied:
+- Crewline Jobs Board + Job Detail: dribbble.com/shots/27896783
+- Workify Field Services CRM: dribbble.com/shots/26550398
+- Field Service Management Dashboard: dribbble.com/shots/27638521
+- Review Management Dashboard: dribbble.com/shots/23355212
+- Customer Support CRM Dashboard: dribbble.com/shots/27512824
