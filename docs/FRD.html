@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FRD 09: Review Request Automation</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 17mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2230; font-size: 10pt; line-height: 1.45; margin: 0; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid #1b2230; padding-bottom: 6px; }
+  .brand { font-weight: 700; letter-spacing: .08em; font-size: 9pt; text-transform: uppercase; }
+  .meta { font-size: 8.5pt; color: #5b6475; }
+  h1 { font-size: 21pt; margin: 14px 0 2px; line-height: 1.15; }
+  .kicker { font-size: 9pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5b6475; margin-top: 12px; }
+  .sub { color: #5b6475; font-size: 10.5pt; margin: 0 0 10px; }
+  h2 { font-size: 12pt; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d7dbe3; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 10px 0 4px; break-after: avoid; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4px 0 6px; }
+  th, td { text-align: left; padding: 5px 7px; border-bottom: 1px solid #e4e7ed; vertical-align: top; }
+  th { background: #f3f5f8; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: #5b6475; }
+  tr { break-inside: avoid; }
+  td.id { white-space: nowrap; font-weight: 600; width: 52px; }
+  .must { color: #1d6b43; font-weight: 600; } .should { color: #8a5a12; font-weight: 600; } .could { color: #5b6475; font-weight: 600; }
+  .info td { border: none; padding: 2px 8px 2px 0; } .info td:first-child { color: #5b6475; width: 120px; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0; }
+  .step { border: 1px solid #d7dbe3; border-radius: 6px; padding: 7px 8px; font-size: 8.8pt; }
+  .step b { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: #5b6475; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .good { border-left: 4px solid #2f8f5b; } .bad { border-left: 4px solid #c0522d; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  ul { margin: 3px 0; padding-left: 17px; } li { margin: 2px 0; }
+  .note { background: #fbf3e8; border: 1px solid #efd9b8; border-radius: 6px; padding: 8px 10px; margin: 8px 0; break-inside: avoid; }
+  .ok { background: #eef6f1; border: 1px solid #cfe5d8; border-radius: 6px; padding: 8px 10px; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: #f3f5f8; padding: 0 3px; border-radius: 3px; }
+  .msg { font-family: Consolas, monospace; font-size: 8.6pt; }
+  .sign td { height: 34px; }
+  .foot { margin-top: 14px; font-size: 8pt; color: #5b6475; border-top: 1px solid #d7dbe3; padding-top: 6px; }
+  .avoid { break-inside: avoid; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">TRXmode AI Systems · Portfolio</div>
+    <div class="meta">Functional Requirements Document · Project 09 of 10</div>
+  </div>
+
+  <div class="kicker">FRD-09 · v0.2 draft</div>
+  <h1>Review Request Automation</h1>
+  <p class="sub">When a job is finished, the system asks the customer for a rating, sends happy customers to Google, and gets unhappy customers' feedback to the manager before it turns into a public complaint.</p>
+
+  <table class="info">
+    <tr><td>Document status</td><td><b>Draft, waiting for owner approval</b>. Building starts after sign-off.</td></tr>
+    <tr><td>Date</td><td>27 November 2026</td></tr>
+    <tr><td>Owner</td><td>TRXmode AI Systems (Wolfpack Ventures LLC)</td></tr>
+    <tr><td>Offer it proves</td><td>Google Review Request Automation, $1,500 setup + $500/mo (from trxmode.com/home-page on 27 Nov 2026)</td></tr>
+    <tr><td>Built on</td><td>PocketBase v0.40.6 (MIT licence), credited in the README</td></tr>
+    <tr><td>Demo client</td><td>"Peak Comfort HVAC" (fictional). All data is demo data.</td></tr>
+  </table>
+
+  <h2>1. Purpose and goal</h2>
+  <p><b>Problem.</b> Service businesses finish many jobs but collect few Google reviews, because nobody remembers to ask. Unhappy customers often go straight to a public 1-star review, and the owner never got a chance to fix the problem.</p>
+  <p><b>Goal of this project.</b> Build a working demo that (1) asks every finished-job customer for a rating automatically, (2) makes it one tap for happy customers to leave a Google review, (3) catches problems early and alerts the manager, and (4) shows the owner the numbers. It is a portfolio piece and a sales demo for the offer, not a client deployment.</p>
+
+  <h2>2. Users and roles</h2>
+  <table>
+    <tr><th>Role</th><th>Who</th><th>What they do in the system</th></tr>
+    <tr><td><b>Customer</b></td><td>The homeowner whose job was done</td><td>Gets the text, taps a rating, leaves a Google review or private feedback. No login.</td></tr>
+    <tr><td><b>Office / Tech</b></td><td>Staff who close jobs</td><td>Marks a job as done. That's the only trigger.</td></tr>
+    <tr><td><b>Manager / Owner</b></td><td>Business owner</td><td>Gets low-rating alerts, reads private feedback, marks issues resolved, views the dashboard, edits settings.</td></tr>
+    <tr><td><b>System</b></td><td>PocketBase + hooks</td><td>Creates requests, sends messages, applies rules, records everything.</td></tr>
+  </table>
+
+  <h2>3. User flow</h2>
+  <div class="flow">
+    <div class="step"><b>1 · Trigger</b>Office marks job <i>done</i>.</div>
+    <div class="step"><b>2 · Request</b>System creates a review request with a unique link.</div>
+    <div class="step"><b>3 · Text</b>After the set delay, the customer gets the rating text.</div>
+    <div class="step"><b>4 · Rate</b>Customer opens the link and taps 1–5 stars.</div>
+    <div class="step"><b>5 · Route</b>The system shows the next screen based on the rating.</div>
+  </div>
+  <div class="split">
+    <div class="step good"><b>4–5 stars</b>"Thanks! Would you share that on Google?" with a big Google review button. The click is recorded.</div>
+    <div class="step bad"><b>1–3 stars</b>"Sorry. Tell us what went wrong." Private form first; the manager is alerted right away. See rule BR-04 on the Google link.</div>
+  </div>
+
+  <h2>4. Functional requirements</h2>
+  <p style="margin:0 0 4px;font-size:9pt;color:#5b6475">Priority: <span class="must">Must</span> = needed for the demo · <span class="should">Should</span> = planned · <span class="could">Could</span> = only if time allows.</p>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th style="width:58px">Priority</th></tr>
+    <tr><td class="id">FR-01</td><td>Staff can create and edit customers (name, mobile, email, opt-out flag) and jobs (customer, service type, tech, date, status).</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-02</td><td>When a job's status changes to <i>done</i>, the system creates exactly one review request for that job, with a random, unguessable link token.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-03</td><td>The system sends the rating text after a set delay (default 2 hours; 0 in demo mode) and only within the sending hours (BR-06).</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-04</td><td>Messages go through one sending adapter. <b>Demo mode</b> writes each message to the message log instead of sending. <b>Live mode</b> sends by SMS (Twilio) using keys from <code>.env</code>.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-05</td><td>The rating page shows the business name, the job, and five large tap targets. It works on a phone with no login and no app.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-06</td><td>A rating of 4–5 shows a thank-you screen with the Google review button (the business's Google review link from settings). Button clicks are recorded.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-07</td><td>A rating of 1–3 shows the private feedback form (what went wrong, best time to call, OK to call yes/no) and creates a feedback record.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-08</td><td>A rating of 1–3 alerts the manager straight away (logged message in demo mode, SMS/email in live mode) with the customer, job, rating and a dashboard link.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-09</td><td>Each link accepts one rating only. A second visit shows "Thanks, we already have your rating." Links expire after 7 days.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-10</td><td>The owner dashboard shows, for a chosen date range: requests sent, ratings received, response rate, average rating, Google button clicks, open private feedback.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-11</td><td>The dashboard lists private feedback with status (new → contacted → resolved). The manager can change the status and add a note.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-12</td><td>The dashboard shows the message log: every message, with recipient, text, time, status and mode (demo/live).</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-13</td><td>Settings page: business name, Google review link, send delay, sending hours, manager contact, message wording.</td><td class="should">Should</td></tr>
+    <tr><td class="id">FR-14</td><td>If there's no rating after 2 days, send one reminder, then stop.</td><td class="should">Should</td></tr>
+    <tr><td class="id">FR-15</td><td>A customer who replies STOP is marked opted-out and gets no more messages.</td><td class="should">Should</td></tr>
+    <tr><td class="id">FR-16</td><td>A seed script loads about 20 demo jobs and ratings, so the dashboard has data on first run.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-17</td><td>Export ratings and feedback to CSV.</td><td class="could">Could</td></tr>
+  </table>
+
+  <h2>5. Business rules</h2>
+  <table>
+    <tr><th>ID</th><th>Rule</th></tr>
+    <tr><td class="id">BR-01</td><td>One review request per job. Re-marking a job as done doesn't create a second one.</td></tr>
+    <tr><td class="id">BR-02</td><td>The same customer is asked at most once every 90 days, even if they have several jobs.</td></tr>
+    <tr><td class="id">BR-03</td><td>4–5 stars = happy path (Google). 1–3 stars = recovery path (private form + manager alert).</td></tr>
+    <tr><td class="id">BR-04</td><td><b>Proposed:</b> the 1–3 screen leads with the private form but still shows a small "post a public review" link. See the note below and decision D-1.</td></tr>
+    <tr><td class="id">BR-05</td><td>Opted-out customers, and customers with no valid mobile number, are skipped. The skip and its reason are logged.</td></tr>
+    <tr><td class="id">BR-06</td><td>Texts are only sent between 9:00 and 20:00 in the business's time zone. Anything due outside those hours waits until the next window.</td></tr>
+    <tr><td class="id">BR-07</td><td>Ratings can't be edited after they're submitted. A wrong tap is handled through the private feedback note.</td></tr>
+  </table>
+
+  <div class="note"><b>Compliance note (please read before approving).</b> Google's review policy says businesses must not selectively ask only happy customers for reviews (often called "review gating"). The flow as first written in PROJECTS.md, where only 4–5 stars ever see the Google link, does that. The proposed version (BR-04) keeps the full value of the offer, because problems still reach the manager first and happy customers get a one-tap Google button, but it doesn't hide the public option from anyone. This matters because the demo shows how the paid offer would work for real clients.</div>
+
+  <h2>6. Screens</h2>
+  <table>
+    <tr><th style="width:24%">Screen</th><th style="width:18%">Who</th><th>What's on it</th></tr>
+    <tr><td><b>S1 Rating page</b></td><td>Customer, mobile</td><td>Logo and name, "How did we do on your [service] visit?", five star buttons</td></tr>
+    <tr><td><b>S2 Thank-you + Google</b></td><td>Customer</td><td>Thanks, big "Leave a Google review" button, small "no thanks"</td></tr>
+    <tr><td><b>S3 Private feedback</b></td><td>Customer</td><td>"What went wrong?", best time to call, OK-to-call toggle, submit; small public review link (BR-04)</td></tr>
+    <tr><td><b>S4 Already rated / expired</b></td><td>Customer</td><td>Short friendly message and the business phone number</td></tr>
+    <tr><td><b>S5 Owner dashboard</b></td><td>Manager, desktop + mobile</td><td>KPI tiles, date filter, recent ratings, open feedback, message log tab</td></tr>
+    <tr><td><b>S6 Jobs</b></td><td>Office</td><td>Job list with a "Mark done" button (PocketBase admin is fine for the demo)</td></tr>
+    <tr><td><b>S7 Settings</b></td><td>Manager</td><td>Fields from FR-13</td></tr>
+  </table>
+
+  <h2>7. Screen mockups</h2>
+  <p style="margin:0 0 6px">Original designs for this project, using demo data. The style direction (dark sidebar, KPI cards, trend chart, list with status pills) comes from studying CRM dashboard shots on Dribbble; nothing was copied. References are credited in the box under the mockups.</p>
+  <div class="avoid"><img src="mockups/dashboard.png" style="width:100%;border:1px solid #d7dbe3;border-radius:8px"><p style="font-size:8.5pt;color:#5b6475;margin:3px 0 10px">S5 Owner dashboard (desktop): KPI tiles (FR-10), ratings trend, recent ratings with outcome, private feedback queue with status actions (FR-11), demo mode badge (FR-04).</p></div>
+  <div class="avoid"><img src="mockups/mobile.png" style="width:100%;border:1px solid #d7dbe3;border-radius:8px"><p style="font-size:8.5pt;color:#5b6475;margin:3px 0 6px">S1–S3 customer screens (phone, 360px): rating page (FR-05), 4–5 star thank-you with the Google button (FR-06), 1–3 star private feedback with the small public review link (FR-07, BR-04).</p></div>
+  <div class="note" style="background:#f3f5f8;border-color:#d7dbe3"><b>Dribbble style references</b> (studied for layout patterns only, 27 Nov 2026):
+    <ul style="font-size:8.6pt">
+      <li>Review Management Dashboard: dribbble.com/shots/23355212</li>
+      <li>Customer Support CRM Dashboard, Live Chat Workspace: dribbble.com/shots/27512824</li>
+      <li>Velora CRM Dashboard, Customers: dribbble.com/shots/27727467</li>
+      <li>Sales CRM Dashboard, Property Sales Lead Management: dribbble.com/shots/27841121</li>
+    </ul></div>
+
+  <h2>8. Data</h2>
+  <table>
+    <tr><th style="width:20%">Collection</th><th>Main fields</th></tr>
+    <tr><td><code>customers</code></td><td>name, mobile, email, opted_out, last_asked_at</td></tr>
+    <tr><td><code>jobs</code></td><td>customer →, service_type, tech_name, scheduled_at, status (scheduled / in_progress / done / cancelled), done_at</td></tr>
+    <tr><td><code>review_requests</code></td><td>job →, customer →, token, status (queued / sent / rated / expired / skipped), send_at, sent_at, rating 1–5, rated_at, google_clicked, reminder_sent</td></tr>
+    <tr><td><code>feedback</code></td><td>review_request →, what_went_wrong, best_time, ok_to_call, status (new / contacted / resolved), manager_note</td></tr>
+    <tr><td><code>messages</code></td><td>to, channel (sms / email), body, purpose (request / reminder / alert), mode (demo / live), status, sent_at, error</td></tr>
+    <tr><td><code>settings</code></td><td>single record: business_name, google_review_url, delay_minutes, send_window, manager_phone, manager_email, templates</td></tr>
+  </table>
+
+  <h3>Message wording (editable in settings)</h3>
+  <table>
+    <tr><th style="width:20%">Message</th><th>Default text</th></tr>
+    <tr><td>Rating request</td><td class="msg">Hi {first_name}, thanks for choosing Peak Comfort HVAC today. How did {tech_name} do? Tap to rate (takes 5 sec): {link}  Reply STOP to opt out.</td></tr>
+    <tr><td>Reminder</td><td class="msg">Hi {first_name}, quick one: how was your {service} visit? {link}</td></tr>
+    <tr><td>Manager alert</td><td class="msg">Low rating: {rating}/5 from {customer} ({service}, {tech_name}). Details: {dashboard_link}</td></tr>
+  </table>
+
+  <h2>9. Non-functional requirements</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Mobile first:</b> customer pages load fast on a phone and work at 360px wide</li>
+      <li><b>Security:</b> unguessable link tokens; only staff can see customer data; API rules locked down in PocketBase</li>
+      <li><b>Secrets:</b> no keys in the repo; <code>.env.example</code> only</li>
+    </ul>
+    <ul>
+      <li><b>Reliability:</b> a failed send is logged with its error and retried once</li>
+      <li><b>Accessibility:</b> large tap targets, real buttons, readable contrast</li>
+      <li><b>Portability:</b> one binary plus folders; runs on Windows locally and on a small Linux host</li>
+    </ul>
+  </div>
+
+  <h2>10. Acceptance criteria</h2>
+  <table>
+    <tr><th>ID</th><th>Given / When / Then</th><th style="width:60px">Covers</th></tr>
+    <tr><td class="id">AC-01</td><td>Given a job in progress, when it is marked done, then one review request is created and one rating text appears in the message log.</td><td>FR-02, 03, 04</td></tr>
+    <tr><td class="id">AC-02</td><td>When the same job is marked done again, no second request or text is created.</td><td>BR-01</td></tr>
+    <tr><td class="id">AC-03</td><td>When a customer taps 5, the Google screen shows and the request is saved with rating 5.</td><td>FR-06</td></tr>
+    <tr><td class="id">AC-04</td><td>When a customer taps 2, the private form shows, a feedback record is created, and a manager alert is logged.</td><td>FR-07, 08</td></tr>
+    <tr><td class="id">AC-05</td><td>When an already-used or 8-day-old link is opened, the "already rated / expired" screen shows and nothing changes.</td><td>FR-09</td></tr>
+    <tr><td class="id">AC-06</td><td>Given an opted-out customer, when their job is marked done, no text is sent and the skip is logged.</td><td>BR-05</td></tr>
+    <tr><td class="id">AC-07</td><td>With seed data loaded, the dashboard numbers match a manual count of the records.</td><td>FR-10, 16</td></tr>
+    <tr><td class="id">AC-08</td><td>All customer screens work on a 360px phone and on desktop (screenshots of both).</td><td>NFR</td></tr>
+  </table>
+
+  <h2>11. Scope</h2>
+  <div class="cols">
+    <div class="ok"><b>In scope</b><ul><li>Everything marked Must, plus the Should items if time allows</li><li>Demo mode messaging, seed data, dashboard</li><li>README, tests, case study PDF</li></ul></div>
+    <div class="note" style="margin:0"><b>Out of scope</b><ul><li>Real texts in the public demo</li><li>Multiple locations or businesses</li><li>AI replies to Google reviews</li><li>Pulling reviews back from Google</li><li>Sync with a CRM or field-service app</li></ul></div>
+  </div>
+
+  <h2>12. Milestones</h2>
+  <table>
+    <tr><th style="width:24%">Milestone</th><th>Delivers</th><th style="width:24%">Done when</th></tr>
+    <tr><td><b>M1 Setup</b></td><td>PocketBase running, folder map, git repo</td><td>✓ App runs · repo started</td></tr>
+    <tr><td><b>M2 Trigger</b></td><td>Collections, job-done hook, sending adapter, seed data</td><td>AC-01, AC-02, AC-06 pass</td></tr>
+    <tr><td><b>M3 Routing</b></td><td>Screens S1–S4, rating endpoint, manager alert</td><td>AC-03, AC-04, AC-05 pass</td></tr>
+    <tr><td><b>M4 Dashboard</b></td><td>Screens S5–S7, built to match the mockups in section 7</td><td>AC-07, AC-08 pass</td></tr>
+    <tr><td><b>M5 Quality + publish prep</b></td><td>5+ automated tests, review pass, README, demo video</td><td>Checklist stages 3–4 ticked</td></tr>
+  </table>
+  <p style="font-size:9pt;margin:2px 0 0"><b>Status today:</b> M1 is partly done. PocketBase v0.40.6 is downloaded from the official release, its checksum is verified, and it starts locally with a passing health check. The folder map and git repo are next.</p>
+
+  <h2>13. Assumptions and open decisions</h2>
+  <table>
+    <tr><th>ID</th><th>Decision needed</th><th style="width:30%">Proposed default</th></tr>
+    <tr><td class="id">D-1</td><td>Low-rating screen: show a small public review link (compliant), or hide Google completely (as first written)?</td><td>Show it (BR-04)</td></tr>
+    <tr><td class="id">D-2</td><td>Messaging in the demo: simulated log, or real texts via your Twilio?</td><td>Simulated</td></tr>
+    <tr><td class="id">D-3</td><td>Send delay after the job is done</td><td>2 hours (0 in demo)</td></tr>
+    <tr><td class="id">D-4</td><td>GitHub account and host for the public demo (needed at M5)</td><td>Decide at M5</td></tr>
+  </table>
+  <p style="font-size:9pt">Assumptions: one business, one time zone (US Eastern for the demo), English only. Jobs are entered by hand or by the seed script; there's no field-service integration.</p>
+
+  <h2>14. Sign-off</h2>
+  <table class="sign avoid">
+    <tr><th style="width:30%">Role</th><th>Name</th><th style="width:22%">Date</th><th style="width:22%">Approved</th></tr>
+    <tr><td>Owner, TRXmode</td><td></td><td></td><td>☐ Yes&nbsp;&nbsp;☐ Changes</td></tr>
+  </table>
+
+  <div class="foot">Demo data only: "Peak Comfort HVAC" is fictional. Any results in the case study will be real or labelled as demo data. Nothing is pushed, deployed or posted without the owner's approval.</div>
+</body>
+</html>

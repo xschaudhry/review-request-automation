@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dashboard mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1440px; height: 900px; font-family: "Segoe UI", Arial, sans-serif; background: #eef1f6; color: #141a26; display: flex; }
+  .side { width: 232px; background: #121826; color: #c9d1e0; padding: 26px 18px; display: flex; flex-direction: column; gap: 4px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 17px; margin-bottom: 28px; }
+  .logo i { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg,#ffb547,#ff7a45); display: grid; place-items: center; font-style: normal; color: #121826; font-weight: 800; }
+  .nav { padding: 10px 12px; border-radius: 9px; font-size: 14px; display: flex; justify-content: space-between; }
+  .nav.on { background: #1f2840; color: #fff; font-weight: 600; }
+  .nav b { background: #ff7a45; color: #fff; border-radius: 10px; font-size: 11px; padding: 1px 7px; }
+  .side .sp { flex: 1; }
+  .mode { font-size: 12px; background: #1f2840; border-radius: 9px; padding: 10px 12px; color: #9fb0cc; }
+  .mode span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ffb547; margin-right: 6px; }
+  main { flex: 1; padding: 26px 30px; display: flex; flex-direction: column; gap: 18px; }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  .head h1 { font-size: 24px; } .head p { color: #667085; font-size: 13px; margin-top: 2px; }
+  .range { display: flex; gap: 6px; } .range span { background: #fff; border: 1px solid #dde2ea; border-radius: 8px; padding: 7px 12px; font-size: 13px; color: #475066; } .range .on { background: #121826; color: #fff; border-color: #121826; }
+  .kpis { display: grid; grid-template-columns: repeat(5,1fr); gap: 14px; }
+  .k { background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+  .k small { color: #667085; font-size: 12px; } .k div { font-size: 28px; font-weight: 700; margin: 4px 0 2px; } .k em { font-style: normal; font-size: 12px; color: #12855a; font-weight: 600; } .k em.dn { color: #c2410c; }
+  .row { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+  .card { background: #fff; border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(16,24,40,.05); display: flex; flex-direction: column; min-height: 0; }
+  .card h2 { font-size: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; } .card h2 small { font-weight: 400; color: #667085; font-size: 12px; }
+  .chart { flex: 0 0 210px; display: flex; align-items: flex-end; gap: 12px; padding: 6px 4px 0; border-bottom: 1px solid #e8ebf1; }
+  .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
+  .bar i { display: block; border-radius: 4px 4px 0 0; background: #121826; } .bar i.g { background: #ffb547; border-radius: 0; }
+  .lbl { display: flex; gap: 12px; padding: 6px 4px 0; } .lbl span { flex: 1; text-align: center; font-size: 11px; color: #8a93a6; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: #475066; margin-top: 10px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; } th { text-align: left; font-size: 11px; color: #8a93a6; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; padding: 6px 0; border-bottom: 1px solid #e8ebf1; } td { padding: 9px 0; border-bottom: 1px solid #f0f2f6; }
+  .av { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #e6eaf2; font-size: 11px; font-weight: 700; margin-right: 8px; color: #344054; }
+  .stars { color: #ffb547; letter-spacing: 1px; } .stars s { color: #d6dbe4; text-decoration: none; }
+  .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; } .p-g { background: #e7f6ee; color: #12855a; } .p-n { background: #fdeee6; color: #c2410c; } .p-c { background: #fff4dd; color: #9a6200; } .p-s { background: #eef1f6; color: #475066; }
+  .fb { border: 1px solid #edf0f5; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .fb .t { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; } .fb p { font-size: 12.5px; color: #475066; margin: 6px 0 8px; line-height: 1.4; } .fb .m { font-size: 11.5px; color: #8a93a6; display: flex; justify-content: space-between; }
+  .btn { background: #121826; color: #fff; font-size: 11.5px; padding: 4px 10px; border-radius: 7px; }
+</style></head>
+<body>
+  <aside class="side">
+    <div class="logo"><i>P</i>Peak Comfort</div>
+    <div class="nav on">Dashboard</div>
+    <div class="nav">Jobs</div>
+    <div class="nav">Review requests</div>
+    <div class="nav">Private feedback <b>3</b></div>
+    <div class="nav">Message log</div>
+    <div class="nav">Settings</div>
+    <div class="sp"></div>
+    <div class="mode"><span></span>Demo mode: texts are logged, not sent</div>
+  </aside>
+  <main>
+    <div class="head">
+      <div><h1>Reviews overview</h1><p>Peak Comfort HVAC · demo data</p></div>
+      <div class="range"><span>7 days</span><span class="on">30 days</span><span>90 days</span></div>
+    </div>
+    <div class="kpis">
+      <div class="k"><small>Requests sent</small><div>148</div><em>+12% vs last period</em></div>
+      <div class="k"><small>Response rate</small><div>61%</div><em>+5 pts</em></div>
+      <div class="k"><small>Average rating</small><div>4.6 <span class="stars" style="font-size:18px">★</span></div><em>+0.2</em></div>
+      <div class="k"><small>Google clicks</small><div>71</div><em>79% of 4–5★</em></div>
+      <div class="k"><small>Open private feedback</small><div>3</div><em class="dn">2 need a call</em></div>
+    </div>
+    <div class="row">
+      <div class="card">
+        <h2>Ratings per week <small>last 6 weeks</small></h2>
+        <div class="chart">
+          <div class="bar"><i class="g" style="height:22px"></i><i style="height:96px"></i></div>
+          <div class="bar"><i class="g" style="height:14px"></i><i style="height:120px"></i></div>
+          <div class="bar"><i class="g" style="height:18px"></i><i style="height:110px"></i></div>
+          <div class="bar"><i class="g" style="height:10px"></i><i style="height:146px"></i></div>
+          <div class="bar"><i class="g" style="height:16px"></i><i style="height:134px"></i></div>
+          <div class="bar"><i class="g" style="height:8px"></i><i style="height:168px"></i></div>
+        </div>
+        <div class="lbl"><span>Oct 19</span><span>Oct 26</span><span>Nov 2</span><span>Nov 9</span><span>Nov 16</span><span>Nov 23</span></div>
+        <div class="legend"><span><i style="background:#121826"></i>4–5 stars</span><span><i style="background:#ffb547"></i>1–3 stars</span></div>
+        <table>
+          <tr><th>Customer</th><th>Service</th><th>Tech</th><th>Rating</th><th>Outcome</th></tr>
+          <tr><td><span class="av">MR</span>Maria R.</td><td>AC tune-up</td><td>Dev</td><td class="stars">★★★★★</td><td><span class="pill p-g">Clicked Google</span></td></tr>
+          <tr><td><span class="av">JT</span>James T.</td><td>Furnace repair</td><td>Luis</td><td class="stars">★★<s>★★★</s></td><td><span class="pill p-n">Private feedback</span></td></tr>
+          <tr><td><span class="av">AK</span>Aisha K.</td><td>New install</td><td>Dev</td><td class="stars">★★★★<s>★</s></td><td><span class="pill p-g">Clicked Google</span></td></tr>
+          <tr><td><span class="av">BW</span>Ben W.</td><td>Duct cleaning</td><td>Sam</td><td>–</td><td><span class="pill p-s">Waiting</span></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Private feedback <small>needs follow-up</small></h2>
+        <div class="fb"><div class="t"><span>James T. · <span class="stars">★★</span><s style="color:#d6dbe4;text-decoration:none">★★★</s></span><span class="pill p-n">New</span></div>
+          <p>"Tech was two hours late and didn't call ahead. Furnace works now though."</p>
+          <div class="m"><span>OK to call · evenings · 2h ago</span><span class="btn">Mark contacted</span></div></div>
+        <div class="fb"><div class="t"><span>Priya S. · <span class="stars">★★★</span><s style="color:#d6dbe4;text-decoration:none">★★</s></span><span class="pill p-n">New</span></div>
+          <p>"Quote was higher than the phone estimate. Would like someone to explain it."</p>
+          <div class="m"><span>OK to call · mornings · yesterday</span><span class="btn">Mark contacted</span></div></div>
+        <div class="fb"><div class="t"><span>Tom H. · <span class="stars">★</span><s style="color:#d6dbe4;text-decoration:none">★★★★</s></span><span class="pill p-c">Contacted</span></div>
+          <p>"Left a mess in the garage."</p>
+          <div class="m"><span>Manager note: refund on cleaning fee · 3d ago</span><span class="btn">Resolve</span></div></div>
+      </div>
+    </div>
+  </main>
+</body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mobile mockups</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1320px; height: 860px; background: #eef1f6; font-family: "Segoe UI", Arial, sans-serif; color: #141a26; display: flex; justify-content: center; align-items: center; gap: 44px; }
+  .wrap { text-align: center; }
+  .cap { font-size: 14px; font-weight: 600; color: #475066; margin-top: 14px; }
+  .phone { width: 360px; height: 740px; background: #fff; border-radius: 38px; border: 10px solid #121826; overflow: hidden; display: flex; flex-direction: column; text-align: left; box-shadow: 0 24px 48px rgba(16,24,40,.18); }
+  .bar { height: 28px; display: flex; justify-content: space-between; padding: 6px 22px 0; font-size: 12px; font-weight: 600; }
+  .hd { padding: 18px 24px 0; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .hd i { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,#ffb547,#ff7a45); display: grid; place-items: center; font-style: normal; font-weight: 800; }
+  .bd { padding: 26px 24px; flex: 1; display: flex; flex-direction: column; }
+  h1 { font-size: 25px; line-height: 1.2; margin-bottom: 8px; } p { color: #667085; font-size: 14.5px; line-height: 1.45; }
+  .job { background: #f5f7fa; border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #475066; margin: 18px 0 24px; display: flex; gap: 10px; align-items: center; }
+  .job b { color: #141a26; display: block; font-size: 14px; }
+  .av { width: 36px; height: 36px; border-radius: 50%; background: #e6eaf2; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .stars { display: flex; justify-content: space-between; }
+  .s { width: 54px; height: 62px; border-radius: 14px; border: 1.5px solid #dde2ea; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 26px; color: #d6dbe4; }
+  .s small { font-size: 11px; color: #8a93a6; margin-top: 2px; }
+  .s.on { border-color: #ffb547; background: #fff8ea; color: #ffb547; }
+  .scale { display: flex; justify-content: space-between; font-size: 11.5px; color: #8a93a6; margin-top: 8px; }
+  .sp { flex: 1; }
+  .fine { font-size: 11.5px; color: #8a93a6; text-align: center; }
+  .big { display: block; text-align: center; background: #121826; color: #fff; font-weight: 600; border-radius: 14px; padding: 15px; font-size: 15px; margin-top: 10px; }
+  .gbtn { background: #fff; color: #141a26; border: 1.5px solid #dde2ea; display: flex; justify-content: center; gap: 10px; align-items: center; }
+  .gdot { width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(#4285f4 0 25%, #34a853 0 50%, #fbbc05 0 75%, #ea4335 0); }
+  .ghost { text-align: center; color: #667085; font-size: 13.5px; margin-top: 14px; }
+  .check { width: 64px; height: 64px; border-radius: 50%; background: #e7f6ee; color: #12855a; display: grid; place-items: center; font-size: 32px; margin: 10px 0 18px; }
+  .rated { color: #ffb547; font-size: 22px; letter-spacing: 2px; margin-bottom: 14px; }
+  label { font-size: 13px; font-weight: 600; display: block; margin: 16px 0 6px; }
+  .ta { border: 1.5px solid #dde2ea; border-radius: 12px; height: 96px; padding: 10px 12px; font-size: 13.5px; color: #475066; }
+  .seg { display: flex; gap: 8px; } .seg span { flex: 1; text-align: center; border: 1.5px solid #dde2ea; border-radius: 10px; padding: 9px 0; font-size: 13px; } .seg .on { border-color: #121826; background: #121826; color: #fff; }
+  .tg { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; margin-top: 16px; }
+  .sw { width: 42px; height: 24px; border-radius: 12px; background: #12855a; position: relative; } .sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+  .pub { text-align: center; font-size: 12px; color: #667085; margin-top: 12px; } .pub u { color: #475066; }
+</style></head>
+<body>
+  <div class="wrap">
+    <div class="phone">
+      <div class="bar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="hd"><i>P</i>Peak Comfort HVAC</div>
+      <div class="bd">
+        <h1>How did we do, Maria?</h1>
+        <p>Tap a star. It takes five seconds.</p>
+        <div class="job"><div class="av">D</div><div><b>AC tune-up with Dev</b>Today, 10:30 am</div></div>
+        <div class="stars">
+          <div class="s">★<small>1</small></div><div class="s">★<small>2</small></div><div class="s">★<small>3</small></div><div class="s">★<small>4</small></div><div class="s">★<small>5</small></div>
+        </div>
+        <div class="scale"><span>Not happy</span><span>Loved it</span></div>
+        <div class="sp"></div>
+        <div class="fine">One rating per visit · your answer goes to Peak Comfort HVAC</div>
+      </div>
+    </div>
+    <div class="cap">S1 · Rating page</div>
+  </div>
+
+  <div class="wrap">
+    <div class="phone">
+      <div class="bar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="hd"><i>P</i>Peak Comfort HVAC</div>
+      <div class="bd">
+        <div class="check">✓</div>
+        <div class="rated">★★★★★</div>
+        <h1>Thanks, Maria!</h1>
+        <p>Glad Dev looked after you. Would you share that on Google? It helps other local homeowners find a crew they can trust.</p>
+        <div class="sp"></div>
+        <span class="big gbtn"><span class="gdot"></span>Leave a Google review</span>
+        <div class="ghost">No thanks</div>
+      </div>
+    </div>
+    <div class="cap">S2 · 4–5 stars: thank-you + Google</div>
+  </div>
+
+  <div class="wrap">
+    <div class="phone">
+      <div class="bar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="hd"><i>P</i>Peak Comfort HVAC</div>
+      <div class="bd">
+        <h1>Sorry it wasn't great, James.</h1>
+        <p>Tell us what went wrong. The manager reads every message and will make it right.</p>
+        <label>What went wrong?</label>
+        <div class="ta">Tech was two hours late and didn't call ahead…</div>
+        <label>Best time to call</label>
+        <div class="seg"><span>Morning</span><span>Afternoon</span><span class="on">Evening</span></div>
+        <div class="tg"><span>OK to call me</span><span class="sw"></span></div>
+        <div class="sp"></div>
+        <span class="big">Send to the manager</span>
+        <div class="pub">Prefer to post publicly? <u>Leave a Google review</u></div>
+      </div>
+    </div>
+    <div class="cap">S3 · 1–3 stars: private feedback</div>
+  </div>
+</body></html>

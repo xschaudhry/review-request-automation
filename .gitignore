@@ -1,0 +1,17 @@
+# PocketBase binary (downloaded by scripts/get-pocketbase.ps1)
+bin/*.exe
+bin/pocketbase
+
+# Runtime data: database, uploads, logs
+pb_data/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+node_modules/

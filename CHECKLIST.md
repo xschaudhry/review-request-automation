@@ -1,0 +1,46 @@
+# Project 09: Review Request automation: checklist
+
+Source repo: https://github.com/pocketbase/pocketbase · Offer it proves: Google Review Request Automation ($1,500 setup, $500/mo) · Started: 2026-11-27 · Finished: <date>
+
+## 0. FRD
+- [x] FRD with mockups written and approved by owner (27 Nov 2026): `docs/09-review-requests-FRD.pdf`
+
+## 1. Plan
+- [x] Source running, folder map written (`docs/folder-map.md`). PocketBase used as the official v0.40.6 binary, checksum-verified; Go source not cloned since we don't change it
+- [x] Scope written (in the approved FRD, sections 4, 5 and 11)
+- [x] `PLAN.md` with 5 steps
+- [x] Repo created, first commit
+
+## 2. Build
+- [ ] Branding, demo data and copy replaced
+- [ ] Feature 1 working end to end
+- [ ] Feature 2 working
+- [ ] Feature 3 working
+- [ ] Commits are small and clearly named
+
+## 3. Quality
+- [ ] Validation and error handling
+- [ ] 5+ automated tests passing
+- [ ] Code review pass done, messiest file refactored
+- [ ] Desktop + mobile tested, 5 defects logged, top 3 fixed
+
+## 4. Publish
+- [ ] No secrets or dead code in the repo, `.env.example` only
+- [ ] README: what, stack, install, screenshots, live link, source credit
+- [ ] Install steps tested in a clean folder
+- [ ] Deployed (owner approved), checked on a phone
+- [ ] 60-second demo recorded
+
+## 5. Document
+- [ ] Case study drafted (7 sections), every claim checked
+- [ ] `docs/09-review-requests-case-study.pdf` exported
+
+## 6. Portfolio + CV
+- [ ] `portfolio/projects.json` entry added
+- [ ] `cv/master-cv.md` bullet(s) added, ATS check done
+- [ ] CV PDF re-exported
+- [ ] `portfolio/CHANGELOG.md` line added
+
+## 7. Share + review
+- [ ] LinkedIn post drafted (owner posts)
+- [ ] Review note in `REVIEWS.md`
