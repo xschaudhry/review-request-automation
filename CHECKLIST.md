@@ -36,10 +36,10 @@ Source repo: https://github.com/pocketbase/pocketbase · Offer it proves: Google
 - [x] `docs/09-review-requests-case-study.pdf` exported (5 pages, from docs/case-study.html)
 
 ## 6. Portfolio + CV
-- [ ] `portfolio/projects.json` entry added
-- [ ] `cv/master-cv.md` bullet(s) added, ATS check done
-- [ ] CV PDF re-exported
-- [ ] `portfolio/CHANGELOG.md` line added
+- [x] `portfolio/projects.json` entry added (live and code links pending deploy)
+- [x] `cv/master-cv.md` bullet(s) added, ATS check done (3 bullets; plain text, standard headings, no symbols, untested Twilio left out)
+- [x] CV PDF re-exported (cv/master-cv.pdf, 1 page, text-based; personal details still placeholders for the owner)
+- [x] `portfolio/CHANGELOG.md` line added
 
 ## 7. Share + review
 - [ ] LinkedIn post drafted (owner posts)
