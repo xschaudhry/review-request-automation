@@ -183,4 +183,154 @@ function sendDue(app) {
   return sent;
 }
 
-module.exports = { normaliseMobile, parseDate, skipReason, inSendWindow, render, base64, onJobDone, sendDue, sendSms, getSettings };
+// ---------- M3: rating flow (FR-05 to FR-09) ----------
+
+const LINK_DAYS = 7; // FR-09
+const ISSUES = ["late", "price", "quality", "mess", "communication", "other"];
+const BEST_TIMES = ["morning", "afternoon", "evening"];
+
+const routeFor = (rating) => (rating >= 4 ? "happy" : "recovery"); // BR-03
+const validToken = (t) => /^[A-Za-z0-9]{32,64}$/.test(String(t || ""));
+
+function isExpired(sentAt, nowMs) {
+  const t = parseDate(sentAt);
+  return t !== null && nowMs - t > LINK_DAYS * DAY_MS;
+}
+
+function cleanRating(v) {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0;
+}
+
+function cleanFeedback(body) {
+  body = body || {};
+  const text = String(body.what_went_wrong || "").trim().slice(0, 2000);
+  const issues = Array.isArray(body.issues) ? body.issues.filter((x, i, a) => ISSUES.includes(x) && a.indexOf(x) === i) : [];
+  const best = BEST_TIMES.includes(body.best_time) ? body.best_time : "";
+  return { what_went_wrong: text, issues, best_time: best, ok_to_call: body.ok_to_call === true };
+}
+
+const fail = (code, message) => ({ code, body: { message } });
+
+function findRequest(app, token) {
+  if (!validToken(token)) return null;
+  try { return app.findFirstRecordByData("review_requests", "token", token); } catch (_) { return null; }
+}
+
+function findFeedback(app, rr) {
+  try { return app.findFirstRecordByData("feedback", "review_request", rr.id); } catch (_) { return null; }
+}
+
+// What the rating page needs. Never returns the token, phone numbers or ids.
+function viewFor(app, rr) {
+  const status = rr.getString("status");
+  let state;
+  if (status === "rated") state = "rated";
+  else if (status === "expired") state = "expired";
+  else if (status === "sent") {
+    state = "open";
+    if (isExpired(rr.getString("sent_at"), Date.now())) {
+      rr.set("status", "expired");
+      app.save(rr);
+      state = "expired";
+    }
+  } else return null; // queued or skipped: the customer never got a link
+
+  const settings = getSettings(app);
+  const job = app.findRecordById("jobs", rr.getString("job"));
+  const customer = app.findRecordById("customers", rr.getString("customer"));
+  const rating = rr.getInt("rating");
+  const fb = state === "rated" && rating <= 3 ? findFeedback(app, rr) : null;
+  return {
+    state,
+    business_name: settings.getString("business_name"),
+    business_phone: settings.getString("business_phone"),
+    first_name: customer.getString("name").split(" ")[0],
+    service: job.getString("service_type"),
+    tech_name: job.getString("tech_name"),
+    done_at: job.getString("done_at"),
+    rating: state === "rated" ? rating : 0,
+    path: state === "rated" ? routeFor(rating) : "",
+    google_review_url: state === "rated" ? settings.getString("google_review_url") : "",
+    feedback_sent: !!(fb && (fb.getString("what_went_wrong") || fb.get("issues").length)),
+  };
+}
+
+function rateView(app, token) {
+  const rr = findRequest(app, token);
+  const view = rr && viewFor(app, rr);
+  return view ? { code: 200, body: view } : fail(404, "This link isn't valid.");
+}
+
+// FR-06 to FR-09. One rating per link, inside a transaction so two taps can't both count.
+function submitRating(app, token, rawRating) {
+  const rating = cleanRating(rawRating);
+  if (!rating) return fail(400, "Rating must be a whole number from 1 to 5.");
+  let result = null;
+  let alert = null;
+  app.runInTransaction((tx) => {
+    const rr = findRequest(tx, token);
+    const view = rr && viewFor(tx, rr);
+    if (!view) { result = fail(404, "This link isn't valid."); return; }
+    if (view.state === "rated") { result = { code: 409, body: Object.assign(view, { message: "Thanks, we already have your rating." }) }; return; }
+    if (view.state === "expired") { result = { code: 410, body: Object.assign(view, { message: "This link has expired." }) }; return; }
+
+    rr.set("rating", rating);
+    rr.set("rated_at", new Date().toISOString());
+    rr.set("status", "rated");
+    tx.save(rr);
+
+    if (routeFor(rating) === "recovery") {
+      const fb = new Record(tx.findCollectionByNameOrId("feedback"));
+      fb.set("review_request", rr.id);
+      fb.set("status", "new");
+      tx.save(fb);
+      const job = tx.findRecordById("jobs", rr.getString("job"));
+      const customer = tx.findRecordById("customers", rr.getString("customer"));
+      alert = { rr: rr.id, rating, customer: customer.getString("name"), service: job.getString("service_type"), tech_name: job.getString("tech_name") || "unassigned" };
+    }
+    result = { code: 200, body: viewFor(tx, rr) };
+  });
+
+  // FR-08: alert the manager straight away (outside the transaction, since live mode calls Twilio).
+  if (alert) {
+    const s = getSettings(app);
+    const body = render(s.getString("tpl_alert"), Object.assign({ dashboard_link: `${baseUrl()}/jobs.html` }, alert));
+    sendSms(app, normaliseMobile(s.getString("manager_phone")), body, "alert", alert.rr);
+  }
+  return result;
+}
+
+// FR-07: the private form. Accepted once, only after a 1 to 3 rating.
+function submitFeedback(app, token, rawBody) {
+  const data = cleanFeedback(rawBody);
+  if (!data.what_went_wrong && !data.issues.length) return fail(400, "Tell us what went wrong, or pick at least one option.");
+  let result = null;
+  app.runInTransaction((tx) => {
+    const rr = findRequest(tx, token);
+    const view = rr && viewFor(tx, rr);
+    if (!view || view.state !== "rated" || view.path !== "recovery") { result = fail(404, "This link isn't valid."); return; }
+    const fb = findFeedback(tx, rr);
+    if (!fb) { result = fail(404, "This link isn't valid."); return; }
+    if (view.feedback_sent) { result = fail(409, "Thanks, we already have your message."); return; }
+    for (const k in data) fb.set(k, data[k]);
+    tx.save(fb);
+    result = { code: 200, body: viewFor(tx, rr) };
+  });
+  return result;
+}
+
+// FR-06 + BR-04: record a Google button click (shown on both paths), return where to go.
+function googleClick(app, token) {
+  const rr = findRequest(app, token);
+  const view = rr && viewFor(app, rr);
+  if (!view || view.state !== "rated") return fail(404, "This link isn't valid.");
+  if (!view.google_review_url) return fail(404, "No review link set up yet.");
+  if (!rr.getBool("google_clicked")) { rr.set("google_clicked", true); app.save(rr); }
+  return { code: 200, body: { url: view.google_review_url } };
+}
+
+module.exports = {
+  normaliseMobile, parseDate, skipReason, inSendWindow, render, base64, onJobDone, sendDue, sendSms, getSettings,
+  routeFor, validToken, isExpired, cleanRating, cleanFeedback, rateView, submitRating, submitFeedback, googleClick,
+};

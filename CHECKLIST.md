@@ -14,7 +14,7 @@ Source repo: https://github.com/pocketbase/pocketbase · Offer it proves: Google
 ## 2. Build
 - [x] Branding, demo data and copy replaced (Peak Comfort HVAC seed, Dribbble-informed original UI)
 - [x] Feature 1 working end to end: job done → request → text logged (AC-01, AC-02, AC-06 + invalid number pass, 27 Nov 2026)
-- [ ] Feature 2 working
+- [x] Feature 2 working: rating page, 4–5 → Google, 1–3 → private form + manager alert, one rating per link, 7-day expiry (AC-03, AC-04, AC-05 pass, 27 Nov 2026)
 - [ ] Feature 3 working
 - [ ] Commits are small and clearly named
 

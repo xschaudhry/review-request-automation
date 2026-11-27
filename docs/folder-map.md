@@ -9,11 +9,11 @@ PocketBase is used as a prebuilt single binary (v0.40.6, from the official GitHu
 │   └── POCKETBASE-LICENSE.md   MIT licence that ships with PocketBase
 ├── pb_hooks/                   OUR server code: JS hooks (*.pb.js)
 │                                 - job → done trigger (FR-02, FR-03)
-│                                 - rating endpoint + routing (FR-06 to FR-09)
+│                                 - rate.pb.js: public /api/rate/{token} routes (FR-05 to FR-09, M3)
 │                                 - sending adapter: demo log / Twilio (FR-04)
 ├── pb_migrations/              OUR schema: collections + API rules as JS migrations (committed)
 ├── pb_public/                  OUR static pages, served at /
-│                                 - rating, thank-you, private feedback (S1 to S4)
+│                                 - r.html / rate.js / rate.css: rating, thank-you, private feedback, expired (S1 to S4, M3)
 │                                 - jobs.html / jobs.js / app.css: Jobs board (S6, built in M2)
 │                                 - owner dashboard (S5, S7: M4)
 ├── pb_data/                    PocketBase runtime data: SQLite DB, uploads, logs (NOT committed)
@@ -48,3 +48,7 @@ The Jobs board, dashboard and phone screens are our own designs. Layout patterns
 - Field Service Management Dashboard: dribbble.com/shots/27638521
 - Review Management Dashboard: dribbble.com/shots/23355212
 - Customer Support CRM Dashboard: dribbble.com/shots/27512824
+
+Rating pages (S1 to S4): big stars with one live label, quick-pick problem chips and a docked bottom button were studied from:
+- KIKI Event Booking, Rating Feedback Experience: dribbble.com/shots/27327140
+- Feedback Rating Experience Mobile UI: dribbble.com/shots/27149100
