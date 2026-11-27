@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private feedback · Peak Comfort HVAC</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" class="shell" hidden>
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>Private feedback</h1>
+        <p>Customers who rated 1–3 stars. Call them, then mark each one contacted and resolved.</p>
+      </div>
+      <div class="range" role="group" aria-label="Filter by status" id="tabs">
+        <button data-s="open" class="on">Open</button><button data-s="new">New</button><button data-s="contacted">Contacted</button><button data-s="resolved">Resolved</button><button data-s="all">All</button>
+      </div>
+    </header>
+    <div class="fb-grid" id="list"></div>
+  </main>
+</div>
+<script src="common.js"></script>
+<script src="feedback-card.js"></script>
+<script>
+(() => {
+  const { $, el, api } = PC;
+  let tab = "open";
+  const FILTERS = { open: "status != 'resolved'", new: "status = 'new'", contacted: "status = 'contacted'", resolved: "status = 'resolved'", all: "" };
+  async function load() {
+    for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.s === tab);
+    const f = FILTERS[tab];
+    const r = await api(`/api/collections/feedback/records?perPage=100&sort=-created${f ? "&filter=" + encodeURIComponent(f) : ""}&expand=${FeedbackCard.EXPAND}`);
+    $("#list").replaceChildren(...(r.items.length ? r.items.map((x) => FeedbackCard.render(x, { onChange: load })) : [el("div", { class: "empty panel" }, "Nothing here.")]));
+  }
+  for (const b of document.querySelectorAll("#tabs button")) b.addEventListener("click", () => { tab = b.dataset.s; load().catch((e) => PC.toast(e.message)); });
+  PC.boot("feedback", load);
+})();
+</script>
+</body>
+</html>

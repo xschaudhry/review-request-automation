@@ -15,7 +15,8 @@ PocketBase is used as a prebuilt single binary (v0.40.6, from the official GitHu
 ├── pb_public/                  OUR static pages, served at /
 │                                 - r.html / rate.js / rate.css: rating, thank-you, private feedback, expired (S1 to S4, M3)
 │                                 - jobs.html / jobs.js / app.css: Jobs board (S6, built in M2)
-│                                 - owner dashboard (S5, S7: M4)
+│                                 - dashboard, feedback, messages, settings .html (S5, S7, FR-10 to FR-13, M4)
+│                                 - common.js: shared sign-in, sidebar, API helper; feedback-card.js: feedback card
 ├── pb_data/                    PocketBase runtime data: SQLite DB, uploads, logs (NOT committed)
 ├── scripts/
 │   ├── get-pocketbase.ps1      downloads + checksum-verifies the binary into bin/

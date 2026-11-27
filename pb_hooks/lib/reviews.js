@@ -330,7 +330,67 @@ function googleClick(app, token) {
   return { code: 200, body: { url: view.google_review_url } };
 }
 
+// ---------- M4: dashboard numbers (FR-10) ----------
+// rows: [{status, sent_at, rated_at, rating, google_clicked}], feedback: [{status, ok_to_call}]
+// A request counts in a period by when its text was sent. "Sent" includes rated and expired.
+
+function periodStats(rows, fromMs, toMs) {
+  const sent = rows.filter((r) => {
+    const t = parseDate(r.sent_at);
+    return ["sent", "rated", "expired"].includes(r.status) && t !== null && t > fromMs && t <= toMs;
+  });
+  const rated = sent.filter((r) => r.status === "rated" && r.rating >= 1);
+  const happy = rated.filter((r) => r.rating >= 4);
+  const sum = rated.reduce((a, r) => a + r.rating, 0);
+  return {
+    requests_sent: sent.length,
+    ratings_received: rated.length,
+    response_rate: sent.length ? rated.length / sent.length : null,
+    avg_rating: rated.length ? sum / rated.length : null,
+    happy: happy.length,
+    low: rated.length - happy.length,
+    google_clicks: rated.filter((r) => r.google_clicked).length,
+    happy_google_clicks: happy.filter((r) => r.google_clicked).length,
+  };
+}
+
+function computeStats(rows, feedback, nowMs, days) {
+  const span = days * DAY_MS;
+  const weeks = [];
+  for (let i = 5; i >= 0; i--) {
+    const to = nowMs - i * 7 * DAY_MS;
+    const from = to - 7 * DAY_MS;
+    const inWeek = rows.filter((r) => {
+      const t = parseDate(r.rated_at);
+      return r.status === "rated" && t !== null && t > from && t <= to;
+    });
+    weeks.push({ week_end: new Date(to).toISOString(), happy: inWeek.filter((r) => r.rating >= 4).length, low: inWeek.filter((r) => r.rating <= 3).length });
+  }
+  return {
+    days,
+    current: periodStats(rows, nowMs - span, nowMs),
+    previous: periodStats(rows, nowMs - 2 * span, nowMs - span),
+    weeks,
+    open_feedback: feedback.filter((f) => f.status !== "resolved").length,
+    needs_call: feedback.filter((f) => f.status === "new" && f.ok_to_call).length,
+  };
+}
+
+function boardStats(app, days) {
+  const nowMs = Date.now();
+  const from = new Date(nowMs - Math.max(2 * days, 42) * DAY_MS).toISOString().replace("T", " ");
+  const rows = app.findRecordsByFilter("review_requests", "sent_at >= {:from} || rated_at >= {:from}", "", 100000, 0, { from })
+    .map((r) => ({
+      status: r.getString("status"), sent_at: r.getString("sent_at"), rated_at: r.getString("rated_at"),
+      rating: r.getInt("rating"), google_clicked: r.getBool("google_clicked"),
+    }));
+  const feedback = app.findRecordsByFilter("feedback", "status != 'resolved'", "", 100000, 0)
+    .map((f) => ({ status: f.getString("status"), ok_to_call: f.getBool("ok_to_call") }));
+  return computeStats(rows, feedback, nowMs, days);
+}
+
 module.exports = {
   normaliseMobile, parseDate, skipReason, inSendWindow, render, base64, onJobDone, sendDue, sendSms, getSettings,
   routeFor, validToken, isExpired, cleanRating, cleanFeedback, rateView, submitRating, submitFeedback, googleClick,
+  periodStats, computeStats, boardStats,
 };

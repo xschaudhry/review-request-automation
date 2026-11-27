@@ -24,6 +24,13 @@ cronAdd("send_due_review_requests", "* * * * *", () => {
   }
 });
 
+// FR-10: dashboard numbers for the last 7, 30 or 90 days, plus the period before.
+routerAdd("GET", "/api/board/stats", (e) => {
+  const n = Number(e.request.url.query().get("days"));
+  const days = [7, 30, 90].includes(n) ? n : 30;
+  return e.json(200, require(`${__hooks}/lib/reviews.js`).boardStats(e.app, days));
+}, $apis.requireSuperuserAuth());
+
 // Jobs board helper: current message mode, so the page can show the demo badge.
 routerAdd("GET", "/api/board/mode", (e) => {
   return e.json(200, { mode: $os.getenv("MESSAGE_MODE") === "live" ? "live" : "demo" });

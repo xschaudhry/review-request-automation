@@ -7,41 +7,17 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="login" class="login" hidden>
-  <form class="login-card" id="loginForm">
-    <div class="logo"><i>P</i>Peak Comfort</div>
-    <h1>Sign in</h1>
-    <p>Use your PocketBase admin account.</p>
-    <label>Email<input type="email" name="email" autocomplete="username" required></label>
-    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
-    <button type="submit">Sign in</button>
-    <div class="err" id="loginErr"></div>
-  </form>
-</div>
-
 <div id="app" class="shell" hidden>
-  <aside class="side">
-    <div class="logo"><i>P</i>Peak Comfort</div>
-    <nav>
-      <a class="nav soon">Dashboard <em>M4</em></a>
-      <a class="nav on" href="jobs.html">Jobs</a>
-      <a class="nav soon">Private feedback <em>M4</em></a>
-      <a class="nav soon">Settings <em>M4</em></a>
-    </nav>
-    <div class="sp"></div>
-    <div class="mode" id="modeBadge"><span></span>Demo mode: texts are logged, not sent</div>
-    <button class="out" id="logout">Sign out</button>
-  </aside>
-
+  <aside class="side" id="side"></aside>
   <main class="main">
     <header class="head">
       <div>
         <h1>Jobs</h1>
-        <p id="sub">Loading…</p>
+        <p>Peak Comfort HVAC · demo data · mark a job done to send its rating text</p>
       </div>
       <div class="tools">
-        <input id="search" type="search" placeholder="Search customer, service or tech">
-        <button class="ghost" id="refresh" title="Refresh">↻</button>
+        <input id="search" type="search" placeholder="Search customer, service or tech" aria-label="Search jobs">
+        <button class="ghost" id="refresh" title="Refresh" aria-label="Refresh">↻</button>
       </div>
     </header>
 
@@ -53,16 +29,15 @@
         <div class="col" data-status="in_progress"><h2>In progress <b></b></h2><div class="cards"></div></div>
         <div class="col" data-status="done"><h2>Done <small>last 14 days</small> <b></b></h2><div class="cards"></div></div>
       </section>
-
       <aside class="activity">
         <h2>Review activity</h2>
         <ol id="feed"></ol>
+        <a class="more" href="messages.html">Full message log →</a>
       </aside>
     </div>
   </main>
 </div>
-
-<div class="toast" id="toast" hidden></div>
+<script src="common.js"></script>
 <script src="jobs.js"></script>
 </body>
 </html>
