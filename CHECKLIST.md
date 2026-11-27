@@ -16,20 +16,20 @@ Source repo: https://github.com/pocketbase/pocketbase · Offer it proves: Google
 - [x] Feature 1 working end to end: job done → request → text logged (AC-01, AC-02, AC-06 + invalid number pass, 27 Nov 2026)
 - [x] Feature 2 working: rating page, 4–5 → Google, 1–3 → private form + manager alert, one rating per link, 7-day expiry (AC-03, AC-04, AC-05 pass, 27 Nov 2026)
 - [x] Feature 3 working: dashboard, private feedback queue, message log, settings (AC-07 numbers match a hand count, AC-08 no overflow at 390px, 27 Nov 2026)
-- [ ] Commits are small and clearly named
+- [x] Commits are small and clearly named (one per milestone, each with what changed and what was tested)
 
 ## 3. Quality
-- [ ] Validation and error handling
-- [ ] 5+ automated tests passing
-- [ ] Code review pass done, messiest file refactored
-- [ ] Desktop + mobile tested, 5 defects logged, top 3 fixed
+- [x] Validation and error handling (ratings, feedback, tokens, settings; friendly 400/404/409/410/429 screens)
+- [x] 5+ automated tests passing: 23 (14 unit, 9 end-to-end), `npm test`
+- [x] Code review pass done, messiest file refactored (7 findings, 3 real bugs fixed; reviews.js split into rules.js + reviews.js; see docs/quality.md)
+- [x] Desktop + mobile tested, 12 defects logged, all fixed (docs/quality.md)
 
 ## 4. Publish
-- [ ] No secrets or dead code in the repo, `.env.example` only
-- [ ] README: what, stack, install, screenshots, live link, source credit
-- [ ] Install steps tested in a clean folder
-- [ ] Deployed (owner approved), checked on a phone
-- [ ] 60-second demo recorded
+- [x] No secrets or dead code in the repo, `.env.example` only (scanned 27 Nov 2026)
+- [ ] README: what, stack, install, screenshots, live link, source credit (done except the live link, which waits for deploy approval)
+- [x] Install steps tested in a clean folder (fresh clone → get-pocketbase.ps1 → 23/23 tests pass)
+- [ ] Deployed (owner approved), checked on a phone: WAITING FOR OWNER (GitHub account + host, decision D-4)
+- [x] Demo recorded: docs/demo.mp4, 47 sec with captions
 
 ## 5. Document
 - [ ] Case study drafted (7 sections), every claim checked
