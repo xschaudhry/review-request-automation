@@ -31,6 +31,11 @@
     const s = r.items[0];
     if (!s) { $("#err").textContent = "No settings record found. Restart the server to run the seed."; return; }
     id = s.id;
+    const tz = form.utc_offset_minutes;
+    if (![...tz.options].some((o) => Number(o.value) === s.utc_offset_minutes)) {
+      const h = s.utc_offset_minutes / 60;
+      tz.add(new Option(`UTC${h >= 0 ? "+" : "−"}${Math.abs(h)}`, String(s.utc_offset_minutes)));
+    }
     for (const f of FIELDS) if (form[f]) form[f].value = s[f] ?? "";
     updatePreview();
   }

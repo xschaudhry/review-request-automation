@@ -1,45 +1,15 @@
 /// <reference path="../../pb_data/types.d.ts" />
-// Core logic for review requests. Loaded with require() from the *.pb.js hook files.
-// Kept free of PocketBase globals where possible so the pure parts can be unit tested.
+// PocketBase-bound logic: reads and writes records, sends messages.
+// The pure rules live in rules.js (unit tested in Node); this file wires them to the data.
+// Loaded with require() from the *.pb.js hook files.
 
-const DAY_MS = 86400000;
-const ASK_AGAIN_AFTER_DAYS = 90; // BR-02
+const R = require(`${__hooks}/lib/rules.js`);
+const { DAY_MS, normaliseMobile, skipReason, inSendWindow, render, base64, routeFor, validToken, isExpired, cleanRating, cleanFeedback, computeStats } = R;
 
-// ---------- pure helpers (tested in tests/) ----------
+const nowIso = (ms) => new Date(ms === undefined ? Date.now() : ms).toISOString();
+const fail = (code, message) => ({ code, body: { message } });
 
-function normaliseMobile(raw) {
-  const s = String(raw || "").replace(/[\s().-]/g, "");
-  return /^\+?[1-9]\d{9,14}$/.test(s) ? s : "";
-}
-
-function parseDate(s) {
-  if (!s) return null;
-  const ms = Date.parse(String(s).replace(" ", "T"));
-  return isNaN(ms) ? null : ms;
-}
-
-// BR-02 and BR-05. Returns a reason string, or "" if the customer can be asked.
-function skipReason(customer, nowMs) {
-  if (customer.opted_out) return "opted_out";
-  if (!normaliseMobile(customer.mobile)) return "invalid_mobile";
-  const last = parseDate(customer.last_asked_at);
-  if (last !== null && nowMs - last < ASK_AGAIN_AFTER_DAYS * DAY_MS) return "asked_recently";
-  return "";
-}
-
-// BR-06. Local hour from a fixed UTC offset. end_hour 24 = until midnight.
-function inSendWindow(nowMs, startHour, endHour, utcOffsetMinutes) {
-  if (startHour === 0 && endHour === 24) return true;
-  const minutes = (((Math.floor(nowMs / 60000) + utcOffsetMinutes) % 1440) + 1440) % 1440;
-  const hour = minutes / 60;
-  return hour >= startHour && hour < endHour;
-}
-
-function render(template, vars) {
-  return String(template || "").replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
-}
-
-// ---------- PocketBase-bound parts ----------
+// ---------- settings, config, message log ----------
 
 function getSettings(app) {
   const list = app.findRecordsByFilter("settings", "", "created", 1, 0);
@@ -58,7 +28,7 @@ function messageMode() {
 function logMessage(app, data) {
   const r = new Record(app.findCollectionByNameOrId("messages"));
   for (const k in data) r.set(k, data[k]);
-  if (!data.sent_at) r.set("sent_at", new Date().toISOString());
+  if (!data.sent_at) r.set("sent_at", nowIso());
   app.save(r);
   return r;
 }
@@ -78,10 +48,7 @@ function sendSms(app, to, body, purpose, requestId) {
       const res = $http.send({
         url: `https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`,
         method: "POST",
-        headers: {
-          "Authorization": "Basic " + base64(`${sid}:${token}`),
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
+        headers: { "Authorization": "Basic " + base64(`${sid}:${token}`), "Content-Type": "application/x-www-form-urlencoded" },
         body: `To=${encodeURIComponent(to)}&From=${encodeURIComponent(from)}&Body=${encodeURIComponent(body)}`,
         timeout: 15,
       });
@@ -94,23 +61,13 @@ function sendSms(app, to, body, purpose, requestId) {
   return logMessage(app, Object.assign(base, { status: "failed", error: lastError }));
 }
 
-function base64(str) {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  const bytes = unescape(encodeURIComponent(str));
-  let out = "";
-  for (let i = 0; i < bytes.length; i += 3) {
-    const a = bytes.charCodeAt(i), b = bytes.charCodeAt(i + 1), c = bytes.charCodeAt(i + 2);
-    const n = (a << 16) | ((b || 0) << 8) | (c || 0);
-    out += chars[(n >> 18) & 63] + chars[(n >> 12) & 63] + (isNaN(b) ? "=" : chars[(n >> 6) & 63]) + (isNaN(c) ? "=" : chars[n & 63]);
-  }
-  return out;
-}
+// ---------- M2: job done → request → text ----------
 
 // FR-02 + BR-01/02/05: called when a job changes to "done".
 function onJobDone(app, job) {
   const now = Date.now();
   if (!job.getString("done_at")) {
-    job.set("done_at", new Date(now).toISOString());
+    job.set("done_at", nowIso(now));
     app.save(job);
   }
 
@@ -146,13 +103,28 @@ function onJobDone(app, job) {
 
   const delay = settings.getInt("delay_minutes");
   rr.set("status", "queued");
-  rr.set("send_at", new Date(now + delay * 60000).toISOString());
+  rr.set("send_at", nowIso(now + delay * 60000));
   app.save(rr);
-  customer.set("last_asked_at", new Date(now).toISOString());
+  // Marked at queue time so a second job within the delay can't queue a second ask (BR-02).
+  customer.set("last_asked_at", nowIso(now));
   app.save(customer);
 
   if (delay === 0) sendDue(app);
   return rr;
+}
+
+// Claims one queued request so the cron and an immediate send can't both text it.
+function claim(app, id) {
+  let ok = false;
+  app.runInTransaction((tx) => {
+    const fresh = tx.findRecordById("review_requests", id);
+    if (fresh.getString("status") !== "queued") return;
+    fresh.set("status", "sent");
+    fresh.set("sent_at", nowIso());
+    tx.save(fresh);
+    ok = true;
+  });
+  return ok;
 }
 
 // FR-03: send every queued request whose time has come, inside the send window.
@@ -162,7 +134,9 @@ function sendDue(app) {
 
   const due = app.findRecordsByFilter("review_requests", "status = 'queued' && send_at <= @now", "send_at", 50, 0);
   let sent = 0;
-  for (const rr of due) {
+  for (const queued of due) {
+    if (!claim(app, queued.id)) continue;
+    const rr = app.findRecordById("review_requests", queued.id);
     const customer = app.findRecordById("customers", rr.getString("customer"));
     const job = app.findRecordById("jobs", rr.getString("job"));
     const body = render(settings.getString("tpl_request"), {
@@ -173,44 +147,21 @@ function sendDue(app) {
       link: `${baseUrl()}/r.html?t=${rr.getString("token")}`,
     });
     const msg = sendSms(app, normaliseMobile(customer.getString("mobile")), body, "request", rr.id);
-    if (msg.getString("status") !== "failed") {
-      rr.set("status", "sent");
-      rr.set("sent_at", new Date().toISOString());
+    if (msg.getString("status") === "failed") {
+      // Already retried once in sendSms. Stop here, and don't count it as an ask (BR-02):
+      // the previous value was empty or over 90 days old, so clearing it changes nothing else.
+      rr.set("status", "skipped");
+      rr.set("skip_reason", "send_failed");
+      rr.set("sent_at", "");
       app.save(rr);
-      sent++;
-    }
+      customer.set("last_asked_at", "");
+      app.save(customer);
+    } else sent++;
   }
   return sent;
 }
 
 // ---------- M3: rating flow (FR-05 to FR-09) ----------
-
-const LINK_DAYS = 7; // FR-09
-const ISSUES = ["late", "price", "quality", "mess", "communication", "other"];
-const BEST_TIMES = ["morning", "afternoon", "evening"];
-
-const routeFor = (rating) => (rating >= 4 ? "happy" : "recovery"); // BR-03
-const validToken = (t) => /^[A-Za-z0-9]{32,64}$/.test(String(t || ""));
-
-function isExpired(sentAt, nowMs) {
-  const t = parseDate(sentAt);
-  return t !== null && nowMs - t > LINK_DAYS * DAY_MS;
-}
-
-function cleanRating(v) {
-  const n = Number(v);
-  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0;
-}
-
-function cleanFeedback(body) {
-  body = body || {};
-  const text = String(body.what_went_wrong || "").trim().slice(0, 2000);
-  const issues = Array.isArray(body.issues) ? body.issues.filter((x, i, a) => ISSUES.includes(x) && a.indexOf(x) === i) : [];
-  const best = BEST_TIMES.includes(body.best_time) ? body.best_time : "";
-  return { what_went_wrong: text, issues, best_time: best, ok_to_call: body.ok_to_call === true };
-}
-
-const fail = (code, message) => ({ code, body: { message } });
 
 function findRequest(app, token) {
   if (!validToken(token)) return null;
@@ -221,7 +172,7 @@ function findFeedback(app, rr) {
   try { return app.findFirstRecordByData("feedback", "review_request", rr.id); } catch (_) { return null; }
 }
 
-// What the rating page needs. Never returns the token, phone numbers or ids.
+// What the rating page needs. Never returns the token, customer contact details or ids.
 function viewFor(app, rr) {
   const status = rr.getString("status");
   let state;
@@ -276,7 +227,7 @@ function submitRating(app, token, rawRating) {
     if (view.state === "expired") { result = { code: 410, body: Object.assign(view, { message: "This link has expired." }) }; return; }
 
     rr.set("rating", rating);
-    rr.set("rated_at", new Date().toISOString());
+    rr.set("rated_at", nowIso());
     rr.set("status", "rated");
     tx.save(rr);
 
@@ -295,7 +246,7 @@ function submitRating(app, token, rawRating) {
   // FR-08: alert the manager straight away (outside the transaction, since live mode calls Twilio).
   if (alert) {
     const s = getSettings(app);
-    const body = render(s.getString("tpl_alert"), Object.assign({ dashboard_link: `${baseUrl()}/jobs.html` }, alert));
+    const body = render(s.getString("tpl_alert"), Object.assign({ dashboard_link: `${baseUrl()}/feedback.html` }, alert));
     sendSms(app, normaliseMobile(s.getString("manager_phone")), body, "alert", alert.rr);
   }
   return result;
@@ -331,54 +282,10 @@ function googleClick(app, token) {
 }
 
 // ---------- M4: dashboard numbers (FR-10) ----------
-// rows: [{status, sent_at, rated_at, rating, google_clicked}], feedback: [{status, ok_to_call}]
-// A request counts in a period by when its text was sent. "Sent" includes rated and expired.
-
-function periodStats(rows, fromMs, toMs) {
-  const sent = rows.filter((r) => {
-    const t = parseDate(r.sent_at);
-    return ["sent", "rated", "expired"].includes(r.status) && t !== null && t > fromMs && t <= toMs;
-  });
-  const rated = sent.filter((r) => r.status === "rated" && r.rating >= 1);
-  const happy = rated.filter((r) => r.rating >= 4);
-  const sum = rated.reduce((a, r) => a + r.rating, 0);
-  return {
-    requests_sent: sent.length,
-    ratings_received: rated.length,
-    response_rate: sent.length ? rated.length / sent.length : null,
-    avg_rating: rated.length ? sum / rated.length : null,
-    happy: happy.length,
-    low: rated.length - happy.length,
-    google_clicks: rated.filter((r) => r.google_clicked).length,
-    happy_google_clicks: happy.filter((r) => r.google_clicked).length,
-  };
-}
-
-function computeStats(rows, feedback, nowMs, days) {
-  const span = days * DAY_MS;
-  const weeks = [];
-  for (let i = 5; i >= 0; i--) {
-    const to = nowMs - i * 7 * DAY_MS;
-    const from = to - 7 * DAY_MS;
-    const inWeek = rows.filter((r) => {
-      const t = parseDate(r.rated_at);
-      return r.status === "rated" && t !== null && t > from && t <= to;
-    });
-    weeks.push({ week_end: new Date(to).toISOString(), happy: inWeek.filter((r) => r.rating >= 4).length, low: inWeek.filter((r) => r.rating <= 3).length });
-  }
-  return {
-    days,
-    current: periodStats(rows, nowMs - span, nowMs),
-    previous: periodStats(rows, nowMs - 2 * span, nowMs - span),
-    weeks,
-    open_feedback: feedback.filter((f) => f.status !== "resolved").length,
-    needs_call: feedback.filter((f) => f.status === "new" && f.ok_to_call).length,
-  };
-}
 
 function boardStats(app, days) {
   const nowMs = Date.now();
-  const from = new Date(nowMs - Math.max(2 * days, 42) * DAY_MS).toISOString().replace("T", " ");
+  const from = nowIso(nowMs - Math.max(2 * days, 42) * DAY_MS).replace("T", " ");
   const rows = app.findRecordsByFilter("review_requests", "sent_at >= {:from} || rated_at >= {:from}", "", 100000, 0, { from })
     .map((r) => ({
       status: r.getString("status"), sent_at: r.getString("sent_at"), rated_at: r.getString("rated_at"),
@@ -389,8 +296,6 @@ function boardStats(app, days) {
   return computeStats(rows, feedback, nowMs, days);
 }
 
-module.exports = {
-  normaliseMobile, parseDate, skipReason, inSendWindow, render, base64, onJobDone, sendDue, sendSms, getSettings,
-  routeFor, validToken, isExpired, cleanRating, cleanFeedback, rateView, submitRating, submitFeedback, googleClick,
-  periodStats, computeStats, boardStats,
-};
+module.exports = Object.assign({}, R, {
+  getSettings, sendSms, onJobDone, sendDue, rateView, submitRating, submitFeedback, googleClick, boardStats,
+});

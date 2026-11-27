@@ -37,9 +37,9 @@
     $("#note-badge").className = "badge " + tone;
     $("#note-title").textContent = title;
     $("#note-text").textContent = text;
-    const call = $("#call-btn");
-    call.hidden = !(phone && view && view.business_phone);
-    if (!call.hidden) { call.href = "tel:" + view.business_phone; call.textContent = "Call " + (view.business_name || "us"); }
+    const callBtn = $("#call-btn");
+    callBtn.hidden = !(phone && view && view.business_phone);
+    if (!callBtn.hidden) { callBtn.href = "tel:" + view.business_phone; callBtn.textContent = "Call " + (view.business_name || "us"); }
     $("#note-google").hidden = !(google && view && view.google_review_url);
     show("s-note");
   }
@@ -111,11 +111,12 @@
     if (!choice) return;
     e.target.disabled = true; e.target.textContent = "Sending…";
     const r = await call("", { rating: choice }).catch(() => null);
-    if (!r) { toast("No connection. Please try again."); e.target.disabled = false; e.target.textContent = `Send ${choice} stars`; return; }
+    const reset = () => { e.target.disabled = false; e.target.textContent = `Send ${choice} star${choice > 1 ? "s" : ""}`; };
+    if (!r) { toast("No connection. Please try again."); return reset(); }
     if (r.ok || r.status === 409 || r.status === 410) { justRated = r.ok; view = r.data; render(); return; }
     if (r.status === 404) return invalid();
-    toast(r.data.message || "Something went wrong. Please try again.");
-    e.target.disabled = false; e.target.textContent = `Send ${choice} stars`;
+    toast(r.status === 429 ? "Too many tries. Please wait a minute and try again." : r.data.message || "Something went wrong. Please try again.");
+    reset();
   });
 
   // ----- S2 / Google -----
@@ -168,6 +169,7 @@
     if (!/^[A-Za-z0-9]{32,64}$/.test(token)) return invalid();
     const r = await call("").catch(() => null);
     if (!r) { $("#biz").textContent = "Review link"; return note({ badge: "!", tone: "warn", title: "Can't connect", text: "Please check your signal and reload the page." }); }
+    if (r.status === 429) { $("#biz").textContent = "Review link"; return note({ badge: "⏱", tone: "mute", title: "One moment", text: "Too many tries from this connection. Please wait a minute and reload." }); }
     if (!r.ok) return invalid();
     view = r.data;
     render();
