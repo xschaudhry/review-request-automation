@@ -32,8 +32,8 @@ Source repo: https://github.com/pocketbase/pocketbase · Offer it proves: Google
 - [x] Demo recorded: docs/demo.mp4, 47 sec with captions
 
 ## 5. Document
-- [ ] Case study drafted (7 sections), every claim checked
-- [ ] `docs/09-review-requests-case-study.pdf` exported
+- [x] Case study drafted (7 sections), every claim checked (price re-checked on trxmode.com 27 Nov 2026; timings measured on demo data and labelled)
+- [x] `docs/09-review-requests-case-study.pdf` exported (5 pages, from docs/case-study.html)
 
 ## 6. Portfolio + CV
 - [ ] `portfolio/projects.json` entry added

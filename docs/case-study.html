@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case Study 09: Review Request Automation</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm 14mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2230; font-size: 10.2pt; line-height: 1.5; }
+  .page { padding: 0; }
+  .cover { background: #121826; color: #e8ecf4; padding: 18mm 16mm 14mm; height: 297mm; overflow: hidden; break-after: page; }
+  .brand { display: flex; justify-content: space-between; font-size: 8.5pt; letter-spacing: .09em; text-transform: uppercase; color: #9fb0cc; }
+  .brand b { color: #fff; }
+  .cover h1 { font-size: 30pt; line-height: 1.08; margin: 16mm 0 4mm; color: #fff; letter-spacing: -.01em; }
+  .cover h1 span { color: #ffb547; }
+  .lede { font-size: 12pt; color: #c9d1e0; max-width: 150mm; line-height: 1.45; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 9mm; }
+  .fact { background: #1f2840; border-radius: 3mm; padding: 3mm 3.5mm; }
+  .fact small { display: block; font-size: 7pt; letter-spacing: .07em; text-transform: uppercase; color: #9fb0cc; }
+  .fact b { font-size: 10pt; color: #fff; font-weight: 600; }
+  .hero { margin-top: 9mm; border-radius: 3mm; overflow: hidden; border: 1px solid #2b3550; }
+  .hero img { display: block; width: 100%; }
+  .note-demo { margin-top: 4mm; font-size: 8pt; color: #9fb0cc; }
+
+  h2 { font-size: 13pt; margin: 7mm 0 2.5mm; display: flex; align-items: baseline; gap: 3mm; break-after: avoid; }
+  h2 i { font-style: normal; font-size: 9pt; color: #fff; background: #ff7a45; border-radius: 50%; width: 6mm; height: 6mm; display: inline-grid; place-items: center; flex: none; }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0 0 2.5mm; }
+  ul { margin: 0 0 2.5mm; padding-left: 5mm; } li { margin: 1mm 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .card { background: #f4f6f9; border-radius: 3mm; padding: 4mm 4.5mm; break-inside: avoid; }
+  .card h3 { font-size: 10pt; margin-bottom: 1.5mm; }
+  .card p { font-size: 9.4pt; margin: 0; }
+  .card .t { display: block; color: #8a5a12; font-size: 8.6pt; margin-top: 1.5mm; }
+  .decisions { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; }
+  .diagram { border: 1px solid #e1e5ec; border-radius: 3mm; padding: 4mm; margin: 3mm 0; break-inside: avoid; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .shots { display: grid; grid-template-columns: 1fr; gap: 3mm; margin-top: 3mm; }
+  .shot { border: 1px solid #e1e5ec; border-radius: 3mm; overflow: hidden; break-inside: avoid; }
+  .shot img { width: 100%; display: block; }
+  .cap { font-size: 8pt; color: #667085; margin: 1.5mm 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin: 2mm 0 3mm; break-inside: avoid; }
+  th, td { text-align: left; padding: 2.2mm 2.5mm; border-bottom: 1px solid #e4e7ed; vertical-align: top; }
+  th { background: #f4f6f9; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: #667085; }
+  td b { color: #12855a; }
+  .warn { background: #fbf3e8; border: 1px solid #efd9b8; border-radius: 3mm; padding: 3mm 4mm; font-size: 9.3pt; break-inside: avoid; }
+  .break { break-before: page; }
+  .foot { margin-top: 6mm; padding-top: 3mm; border-top: 1px solid #e1e5ec; font-size: 7.8pt; color: #667085; display: flex; justify-content: space-between; }
+  .role { font-size: 9.4pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="brand"><span><b>TRXmode AI Systems</b> · Portfolio</span><span>Case study 09 of 10 · Nov 2026</span></div>
+  <h1>Turning finished jobs into<br><span>Google reviews</span>, and catching<br>unhappy customers first</h1>
+  <p class="lede">A review request system for home-service businesses. The moment a job is marked done, the customer gets a one-tap rating link. Happy customers are sent to Google, unhappy ones reach the manager privately, and the owner sees it all on one dashboard.</p>
+  <div class="facts">
+    <div class="fact"><small>Offer it proves</small><b>Google Review Request Automation</b></div>
+    <div class="fact"><small>Offer price</small><b>$1,500 setup · $500/mo</b></div>
+    <div class="fact"><small>Built on</small><b>PocketBase (MIT), credited</b></div>
+    <div class="fact"><small>Status</small><b>23/23 tests pass · not deployed</b></div>
+  </div>
+  <div class="hero"><img src="../screenshots/dashboard-desktop.png" alt="Owner dashboard"></div>
+  <p class="note-demo">Demo data only: "Peak Comfort HVAC" is a fictional company. Offer price from trxmode.com, checked 27 Nov 2026. Demo video: docs/demo.mp4 (47 sec). Live link and code link added after publishing.</p>
+</section>
+
+<section class="page">
+  <h2><i>1</i>Context</h2>
+  <p>Home-service businesses such as HVAC, plumbing and electrical win most new customers from Google, where review count and star rating decide who gets the call. The work happens at the customer's house, by a tech already heading to the next job, so asking for a review depends on someone remembering.</p>
+  <p>This is project 9 of 10 in the TRXmode portfolio. Each project is a working demo of one paid TRXmode offer, built on an open-source base and credited.</p>
+
+  <h2><i>2</i>Problem</h2>
+  <div class="two">
+    <ul>
+      <li><b>Reviews aren't asked for consistently.</b> Asking happens when someone remembers, so happy customers leave without being asked.</li>
+      <li><b>Unhappy customers go public first.</b> The owner hears about a late tech or a mess in the garage from a 1-star review.</li>
+    </ul>
+    <ul>
+      <li><b>No numbers.</b> The owner can't see how many customers were asked, how many replied, or what's going wrong.</li>
+      <li><b>The obvious fix breaks Google's rules.</b> Sending only happy customers to Google ("review gating") isn't allowed by Google's review policy.</li>
+    </ul>
+  </div>
+
+  <h2><i>3</i>Our role</h2>
+  <div class="two role">
+    <div class="card"><h3>Built by us</h3><p>Schema, demo seed and rate limits as migrations. Server hooks for the job-done trigger, sending, rating, feedback and stats. The customer rating page, five owner pages, 23 automated tests, and the FRD and screen designs.</p></div>
+    <div class="card"><h3>From PocketBase and tools</h3><p>PocketBase supplied the database, REST API, admin UI, auth, rate limiter and JS hook runtime (official binary, unchanged). Built with AI-assisted development (Claude Code). Layout patterns were studied from seven Dribbble shots, credited in the repo, with nothing copied. Edge and Playwright were used for testing and video.</p></div>
+  </div>
+
+  <h2><i>4</i>Process</h2>
+  <p><b>Requirements first:</b> a Functional Requirements Document (17 requirements, 7 business rules, 8 acceptance tests and approved mockups) came before any code. The build then ran in <b>five milestones</b>: setup, job-done trigger, rating split, dashboard and quality. Each one was tested on a throwaway database and committed separately.</p>
+  <div class="decisions">
+    <div class="card"><h3>PocketBase over Node + Postgres</h3><p>One 34 MB binary gives a database, API, admin UI and hooks, so a client install is a download and a script.</p><span class="t">Trade-off: the hooks run in an embedded JS engine, so the pure rules live in their own file to be unit tested in Node.</span></div>
+    <div class="card"><h3>No review gating</h3><p>Low ratings see the private form first and alert the manager, but a small "post publicly" link stays.</p><span class="t">Trade-off: a few unhappy customers may still post publicly. In return the offer stays inside Google's policy.</span></div>
+    <div class="card"><h3>Demo mode behind one adapter</h3><p>Every message goes through one function: demo mode logs it, live mode sends it with Twilio and retries once.</p><span class="t">Trade-off: the live path is written but not yet tested against a real Twilio account.</span></div>
+    <div class="card"><h3>Tap, then confirm</h3><p>Ratings can't be changed once sent, so a tap selects a star and "Send 5 stars" submits it.</p><span class="t">Trade-off: one extra tap. In return, no accidental 1-star ratings.</span></div>
+  </div>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#667085"/></marker></defs>
+      <g stroke="#667085" stroke-width="1.4" fill="none" marker-end="url(#a)">
+        <path d="M120 40 H158"/><path d="M290 40 H328"/><path d="M460 40 H498"/>
+        <path d="M394 62 V92"/>
+        <path d="M394 150 V176"/><path d="M318 200 H242"/><path d="M472 200 H498"/>
+        <path d="M150 222 V236 H300"/><path d="M590 222 V236 H460"/>
+      </g>
+      <g font-weight="600">
+        <rect x="8" y="18" width="112" height="44" rx="8" fill="#121826"/><text x="64" y="44" fill="#fff" text-anchor="middle">Job marked done</text>
+        <rect x="160" y="18" width="130" height="44" rx="8" fill="#eaf0ff"/><text x="225" y="37" fill="#3056d3" text-anchor="middle">PocketBase hook</text><text x="225" y="52" fill="#3056d3" text-anchor="middle" font-weight="400" font-size="10">one request per job</text>
+        <rect x="330" y="18" width="130" height="44" rx="8" fill="#fff4dd"/><text x="395" y="37" fill="#9a6200" text-anchor="middle">Can we ask?</text><text x="395" y="52" fill="#9a6200" text-anchor="middle" font-weight="400" font-size="10">opt-out · number · 90 days</text>
+        <rect x="500" y="18" width="130" height="44" rx="8" fill="#eef1f6"/><text x="565" y="37" fill="#475066" text-anchor="middle">Skip + log reason</text><text x="565" y="52" fill="#475066" text-anchor="middle" font-weight="400" font-size="10">if not: no text sent</text>
+        <rect x="300" y="94" width="190" height="56" rx="8" fill="#eaf0ff"/><text x="395" y="115" fill="#3056d3" text-anchor="middle">Queue → sending adapter</text><text x="395" y="131" fill="#3056d3" text-anchor="middle" font-weight="400" font-size="10">delay + send hours · demo log | Twilio</text>
+        <text x="395" y="144" fill="#3056d3" text-anchor="middle" font-weight="400" font-size="9.5">claimed in a transaction: no double texts</text>
+        <rect x="318" y="178" width="154" height="44" rx="8" fill="#121826"/><text x="395" y="197" fill="#fff" text-anchor="middle">Customer rates</text><text x="395" y="212" fill="#c9d1e0" text-anchor="middle" font-weight="400" font-size="10">40-char link · 7 days · limited</text>
+        <rect x="90" y="178" width="150" height="44" rx="8" fill="#e7f6ee"/><text x="165" y="197" fill="#12855a" text-anchor="middle">4–5 ★ Google button</text><text x="165" y="212" fill="#12855a" text-anchor="middle" font-weight="400" font-size="10">click recorded</text>
+        <rect x="500" y="178" width="180" height="44" rx="8" fill="#fdeee6"/><text x="590" y="197" fill="#c2410c" text-anchor="middle">1–3 ★ private form</text><text x="590" y="212" fill="#c2410c" text-anchor="middle" font-weight="400" font-size="10">manager alert + feedback queue</text>
+        <rect x="300" y="226" width="160" height="22" rx="6" fill="#ffb547"/><text x="380" y="241" fill="#121826" text-anchor="middle">Owner dashboard</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="page break">
+  <h2><i>5</i>Solution</h2>
+  <div class="two">
+    <ul>
+      <li><b>Jobs board:</b> Scheduled, In progress and Done columns. "Mark done" sends the rating text, and an activity feed shows every text logged, skipped or failed.</li>
+      <li><b>Rating page:</b> five big stars with a live label. 4–5 stars lead to a thank-you and a Google button. 1–3 stars lead to one-tap problem chips, a note, the best time to call and "OK to call me".</li>
+      <li><b>Owner dashboard:</b> requests sent, response rate, average rating, Google clicks and open feedback against the previous period, a 6-week chart and the follow-up queue.</li>
+    </ul>
+    <ul>
+      <li><b>Private feedback:</b> new → contacted → resolved, with manager notes and a tap-to-call number.</li>
+      <li><b>Settings:</b> Google link, send delay and hours, time zone, manager contact, and message wording with a live SMS preview.</li>
+      <li><b>Safety:</b> transactions and unique indexes (one request per job, one rating per link), 7-day expiry, no customer contact details in public responses, 20 requests per minute per IP on the rating route, and opted-out customers skipped.</li>
+    </ul>
+  </div>
+  <div class="shots">
+    <div class="shot"><img src="../screenshots/rate-screens.png" alt="Customer rating screens on a phone"></div>
+  </div>
+  <p class="cap">Customer screens on a phone: rate → 4–5 stars (Google) → 1–3 stars (private feedback) → sent → expired link.</p>
+  <div class="shots">
+    <div class="shot"><img src="../screenshots/jobs-desktop.png" alt="Jobs board" style="height:88mm;object-fit:cover;object-position:top"></div>
+  </div>
+  <p class="cap">Jobs board: marking a job done sends the rating text. Review status shows on every finished job.</p>
+</section>
+
+<section class="page break">
+  <h2><i>6</i>Result</h2>
+  <p><b>All figures come from demo data on a local laptop. There are no real customers yet.</b></p>
+  <table>
+    <tr><th style="width:46%">What</th><th>Result</th></tr>
+    <tr><td>Job marked done → request created and text logged</td><td>median <b>5 ms</b>, max 49 ms (8 runs, demo mode, excludes SMS delivery)</td></tr>
+    <tr><td>Open the rating link and submit a rating</td><td>median <b>6 ms</b> (8 runs)</td></tr>
+    <tr><td>Automated tests</td><td><b>23 / 23 pass</b>: 14 unit, 9 end-to-end (AC-01 to AC-07, closed data, rate limit)</td></tr>
+    <tr><td>Dashboard accuracy (AC-07)</td><td><b>Matches</b> a hand count of the raw records for 7, 30 and 90 days</td></tr>
+    <tr><td>Bugs found in code review and fixed</td><td><b>3</b>: possible double text, a failed send blocking a customer for 90 days, a silent time-zone reset</td></tr>
+    <tr><td>Layout defects found on desktop and phone, fixed</td><td><b>12</b>, with no sideways scrolling at 390 px and no console errors</td></tr>
+    <tr><td>Fresh install from the README</td><td><b>Works</b>: clone → download script → 23/23 tests pass</td></tr>
+  </table>
+  <div class="warn"><b>Not measured yet:</b> real response rates, how many more Google reviews a business gets, SMS delivery in live mode, and behaviour under real traffic. These need a pilot with a real business.</div>
+
+  <h2><i>7</i>Next steps</h2>
+  <div class="two">
+    <ul>
+      <li>Pilot with one real business; measure reviews per month before and after.</li>
+      <li>Test live mode against a Twilio account, then handle "STOP" replies (FR-15).</li>
+      <li>One reminder after 2 days with no rating (FR-14); CSV export (FR-17).</li>
+    </ul>
+    <ul>
+      <li>Staff accounts with roles (tech, office, owner) instead of one admin login.</li>
+      <li>Background sending queue, so a slow SMS provider never slows "Mark done".</li>
+      <li>Daylight-saving-aware time zones instead of fixed offsets.</li>
+    </ul>
+  </div>
+
+  <div class="foot"><span>TRXmode AI Systems · a brand of Wolfpack Ventures LLC · Detroit, MI</span><span>PocketBase © its authors, MIT · Demo data only</span></div>
+</section>
+</body>
+</html>
