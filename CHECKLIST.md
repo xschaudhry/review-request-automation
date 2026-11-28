@@ -42,5 +42,5 @@ Source repo: https://github.com/pocketbase/pocketbase · Offer it proves: Google
 - [x] `portfolio/CHANGELOG.md` line added
 
 ## 7. Share + review
-- [ ] LinkedIn post drafted (owner posts)
+- [x] LinkedIn post drafted (owner posts): docs/linkedin-post.md, attach docs/demo.mp4
 - [ ] Review note in `REVIEWS.md`
