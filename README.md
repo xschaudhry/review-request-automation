@@ -94,4 +94,4 @@ More detail: [`docs/folder-map.md`](docs/folder-map.md).
 - Staff accounts with roles (only the admin account can sign in today)
 
 ## Licence
-To be decided by the owner before the repo goes public. PocketBase keeps its own MIT licence.
+[MIT](LICENSE) © 2026 TRXmode AI Systems (Wolfpack Ventures LLC). PocketBase keeps its own MIT licence.
