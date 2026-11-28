@@ -16,3 +16,6 @@ pb_test_data/
 Thumbs.db
 .vscode/
 node_modules/
+
+# Deploy bundles
+dist/
