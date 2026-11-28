@@ -43,4 +43,4 @@ Source repo: https://github.com/pocketbase/pocketbase · Offer it proves: Google
 
 ## 7. Share + review
 - [x] LinkedIn post drafted (owner posts): docs/linkedin-post.md, attach docs/demo.mp4
-- [ ] Review note in `REVIEWS.md`
+- [x] Review note in `REVIEWS.md` (week ending 29 Nov 2026)
