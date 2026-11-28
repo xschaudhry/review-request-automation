@@ -2,7 +2,7 @@
 
 *Built a review request system for home-service businesses so they stop losing Google reviews to "nobody remembered to ask" and catch unhappy customers before they post 1 star. Used PocketBase, JavaScript hooks and plain HTML/CSS. Result: a working, tested demo in which a finished job triggers the rating text in a median of 5 ms (demo data), and every acceptance test passes.*
 
-Live: not deployed yet · Code: GitHub link after publishing · Demo video: `docs/demo.mp4` (47 sec)
+Live: not deployed yet · Code: github.com/xschaudhry/review-request-automation (MIT) · Demo video: `docs/demo.mp4` (47 sec)
 Built on: [PocketBase](https://github.com/pocketbase/pocketbase) (MIT), credited · TRXmode offer: Google Review Request Automation, $1,500 setup + $500/mo (trxmode.com, checked 27 Nov 2026)
 
 ![Owner dashboard](../screenshots/dashboard-desktop.png)
